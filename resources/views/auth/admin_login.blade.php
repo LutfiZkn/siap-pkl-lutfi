@@ -21,17 +21,27 @@
                 <h4 class="fw-semibold text-center">Login Admin</h4>
                 <p class="text-secondary text-center mb-4">Masuk menggunakan akun administrator</p>
 
-                <div class="mb-3">
-                    <label class="form-label">Username</label>
-                    <input type="text" class="form-control" placeholder="Masukkan Username">
-                </div>
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
 
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" class="form-control" placeholder="Masukkan Password">
-                </div>
+                <form action="{{ route('admin.login.submit') }}" method="POST">
+                    @csrf
 
-                <button type="button" class="btn text-white w-100 py-2" style="background-color: #991b1b;">Masuk</button>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" value="{{ old('username') }}" placeholder="Masukkan Username" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Masukkan Password" required>
+                    </div>
+
+                    <button type="submit" class="btn text-white w-100 py-2" style="background-color: #991b1b;">Masuk</button>
+                </form>
 
                 <div class="text-center mt-4">
                     <a href="{{ route('home') }}" class="text-decoration-none text-secondary">

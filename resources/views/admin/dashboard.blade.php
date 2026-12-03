@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - SIAP PKL</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark" style="background-color: #7f1d1d">
+        <div class="container">
+            <span class="navbar-brand fw-bold">SIAP PKL - Admin</span>
+
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button class="btn btn-outline-light" type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <h2>Selamat Datang, {{ auth()->user()->name}}</h2>
+
+        <p class="text-secondary">
+            Anda login sebagai <strong>{{ auth()->user()->role }}</strong>
+        </p>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                Dashboard administrator SIAP PKL berhasil dibuka
+            </div>
+        </div>
+    </div>
+</body>
+</html>

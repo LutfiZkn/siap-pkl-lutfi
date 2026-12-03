@@ -2,11 +2,31 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\AdminAuthController;
 
 //Main Page
 Route::get('/', function () {
     return view('home');
-})->name('home');
+    })->name('home');
+
+//Proses Login Admin
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->name('admin.login.submit');
+
+//Dashboard Peserta
+Route::view('/dashboard', 'dashboard')
+    ->middleware('auth')
+    ->name('dashboard');
+
+//Dashboard Admin
+Route::middleware(['auth', 'role:admin_instansi,super_admin'])
+    ->group(function () {
+        Route::view('/admin/dashboard', 'admin/dashboard')
+            ->name('admin.dashboard');
+
+        Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
+            ->name('admin.logout');
+    });
 
 //Login Peserta
 Route::get('/login', function() {
