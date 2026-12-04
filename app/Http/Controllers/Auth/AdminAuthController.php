@@ -21,6 +21,7 @@ class AdminAuthController extends Controller
 
         if (
             !$user ||
+            !$user->is_active ||
             !Hash::check($credentials['password'], $user->password) ||
             !in_array($user->role, ['admin_instansi', 'super_admin'])
         ) {
