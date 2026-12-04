@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\AdminAuthController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 //Main Page
 Route::get('/', function () {
@@ -44,3 +46,13 @@ Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
     
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
     ->name('google.callback');
+
+//Logout Peserta
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('home');
+})->middleware('auth')->name('logout');

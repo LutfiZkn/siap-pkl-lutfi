@@ -7,9 +7,22 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+    <nav class="navbar navbar-dark" style="background-color: #7f1d1d;">
+        <div class="container">
+
+            <span class="navbar-brand fw-bold">SIAP PKL - Peserta</span>
+
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button class="btn btn-outline-light" type ="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+
     <div class="container py-5">
         <h2>Selamat Datang, {{ auth()->user()->name }}</h2>
-        <p>Anda Berhasil Login Sebagai Peserta SIAP PKL</p>
+
+        <p class="text-secondary">Anda berhasil login sebagai peserta SIAP PKL</p>
     </div>
 </body>
 </html>
