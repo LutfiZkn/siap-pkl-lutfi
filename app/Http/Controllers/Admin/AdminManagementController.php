@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminAccountHistory;
 use App\Models\User;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +60,11 @@ class AdminManagementController extends Controller
                 'action' => 'created',
                 'description' => 'Membuat akun ' . $admin->role . ': ' . $admin->username,
             ]);
+
+            AuditLog::record(
+                'create_admin',
+                'Membuat akun ' . $admin->role . ': ' . $admin->username
+            );
         });
 
         return redirect()
@@ -124,6 +130,13 @@ class AdminManagementController extends Controller
                     . '. Role sebelumnya: ' . $oldRole
                     . ', role sekarang: ' . $admin->role,
             ]);
+
+            AuditLog::record(
+                'update_admin',
+                'Memperbarui akun ' . $admin->username
+                    . '. Role sebelumnya: ' . $oldRole
+                    . ', role sekarang: ' . $admin->role
+            );
         });
 
         return redirect()
@@ -169,6 +182,12 @@ class AdminManagementController extends Controller
                     : 'Menonaktifkan')
                     . ' akun: ' . $admin->username,
             ]);
+
+            AuditLog::record(
+                $admin->is_active ? 'activate_admin' : 'deactivate_admin',
+                ($admin->is_active ? 'Mengaktifkan' : 'Menonaktifkan')
+                    . ' akun: ' . $admin->username
+            );
         });
 
         return redirect()
@@ -199,6 +218,11 @@ class AdminManagementController extends Controller
         }
 
     DB::transaction(function () use ($admin) {
+            AuditLog::record(
+                'delete_admin',
+                'Menghapus akun: ' . $admin->username
+            );
+            
             AdminAccountHistory::create([
                 'admin_id' => Auth::id(),
                 'target_user_id' => $admin->id,

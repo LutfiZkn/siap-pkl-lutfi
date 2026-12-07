@@ -30,6 +30,20 @@
                 Dashboard administrator SIAP PKL berhasil dibuka
             </div>
         </div>
+
+        @if(auth()->user()->role === 'super_admin')
+            <a href="{{ route('admin.admins.index') }}" class="btn btn-primary">
+                Manajemen Admin
+            </a>
+            
+            <a href="{{ route('admin.histories.index') }}" class="btn btn-primary">
+                Riwayat Akun Admin
+            </a>
+
+            <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-primary">
+                Audit Log
+            </a>
+        @endif
     </div>
 </body>
 </html>

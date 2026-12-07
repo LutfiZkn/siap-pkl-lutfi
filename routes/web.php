@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Admin\AdminManagementController;
+use App\Http\Controllers\Admin\AdminAccountHistoryController;
+use App\Http\Controllers\Admin\AuditLogController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -56,6 +58,12 @@ Route::middleware(['auth', 'role:super_admin'])
 
         Route::delete('/admins/{admin}', [AdminManagementController::class,'destroy'])
             ->name('admins.destroy');
+
+        Route::get('/admin-histories', [AdminAccountHistoryController::class, 'index'])
+            ->name('histories.index');
+
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->name('audit-logs.index');
     });
 
 //Login Peserta

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Models\AuditLog;
 
 class AdminAuthController extends Controller
 {
@@ -42,12 +43,24 @@ class AdminAuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        AuditLog::record(
+            'admin_login',
+            'Login berhasil sebagai ' . $user->role
+        );
+
         return redirect()->intended(route('admin.dashboard'));
     }
 
     public function logout(Request $request)
     {
+        AuditLog::record(
+            'admin_logout',
+            'Logout dari akun admin'
+        );
+
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
