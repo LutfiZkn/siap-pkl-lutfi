@@ -31,7 +31,7 @@
                 </h1>
 
                 <p class="lead text-secondary mt-3">
-                    Platform pendaftaran dan pengelolaan Praktik Kerja Lapangan di lingkungan Dinas Perumahan dan Kawasan Permukiman Kota Samarinda.
+                    Platform pendaftaran dan pengelolaan Praktik Kerja Lapangan di lingkungan <strong>Dinas Perumahan dan Kawasan Permukiman Kota Samarinda.</strong>
                 </p>
 
                 <div class="mt-4 d-flex flex-wrap gap-2">

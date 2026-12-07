@@ -19,10 +19,10 @@
     </nav>
 
     <div class="container py-5">
-        <h2>Selamat Datang, {{ auth()->user()->name}}</h2>
+        <h2>Selamat Datang Kembali, {{ auth()->user()->name}}</h2>
 
         <p class="text-secondary">
-            Anda login sebagai <strong>{{ auth()->user()->role }}</strong>
+            Selamat Datang Kembali <strong>{{ auth()->user()->role }}</strong> di SIAP PKL DISPERKIM SAMARINDA
         </p>
 
         <div class="card border-0 shadow-sm mt-4">

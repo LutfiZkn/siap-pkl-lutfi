@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Admin\AdminManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -28,6 +29,30 @@ Route::middleware(['auth', 'role:admin_instansi,super_admin'])
 
         Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
             ->name('admin.logout');
+    });
+
+//Manajemen Admin (Super Admin Only)
+Route::middleware(['auth', 'role:super_admin'])
+    ->prefix('super-admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/admins', [AdminManagementController::class, 'index'])
+            ->name('admins.index');
+
+        Route::get('/admins/create', [AdminManagementController::class, 'create'])
+            ->name('admins.create');
+
+        Route::post('/admins', [AdminManagementController::class, 'store'])
+            ->name('admins.store');
+        
+        Route::get('/admins/{admin}/edit', [AdminManagementController::class, 'edit'])
+            ->name('admins.edit');
+
+        Route::put('/admins/{admin}', [AdminManagementController::class, 'update'])
+            ->name('admins.update');
+
+        Route::patch('/admins/{admin}/status', [AdminManagementController::class, 'toggleStatus'])
+            ->name('admins.toggle-status');
     });
 
 //Login Peserta
