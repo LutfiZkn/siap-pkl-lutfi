@@ -53,6 +53,9 @@ Route::middleware(['auth', 'role:super_admin'])
 
         Route::patch('/admins/{admin}/status', [AdminManagementController::class, 'toggleStatus'])
             ->name('admins.toggle-status');
+
+        Route::delete('/admins/{admin}', [AdminManagementController::class,'destroy'])
+            ->name('admins.destroy');
     });
 
 //Login Peserta

@@ -19,14 +19,25 @@ class AdminAuthController extends Controller
 
         $user = User::where('username', $credentials['username'])->first();
 
-        if (
-            !$user ||
-            !$user->is_active ||
-            !Hash::check($credentials['password'], $user->password) ||
-            !in_array($user->role, ['admin_instansi', 'super_admin'])
-        ) {
-            return back()->withErrors(['username' => 'Username atau Password salah.',])
-            ->onlyInput('username');
+        // 1. Periksa username dan password
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+            return back()
+                ->withErrors(['username' => 'Username atau Password salah.'])
+                ->onlyInput('username');
+        }
+
+        // 2. Periksa role
+        if (!in_array($user->role, ['admin_instansi', 'super_admin'])) {
+            return back()
+                ->withErrors(['username' => 'Akun tidak memiliki akses admin.'])
+                ->onlyInput('username');
+        }
+
+        // 3. Periksa status akun
+        if (!$user->is_active) {
+            return back()
+                ->withErrors(['username' => 'Akun Anda sedang dinonaktifkan. Hubungi Super Admin.'])
+                ->onlyInput('username');
         }
 
         Auth::login($user);

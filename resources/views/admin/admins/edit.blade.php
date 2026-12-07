@@ -44,6 +44,19 @@
                                value="{{ old('email', $admin->email) }}" required>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label">Role Akun</label>
+                        <select name="role" class="form-select" required>
+                            <option value="admin_instansi" {{ old('role', $admin->role) === 'admin_instansi' ? 'selected' : '' }}>
+                                Admin Instansi
+                            </option>
+
+                            <option value="super_admin" {{ old('role', $admin->role) === 'super_admin' ? 'selected' : '' }}>
+                                Super Admin
+                            </option>
+                        </select>
+                    </div>
+
                     <hr>
 
                     <p class="fw-semibold mb-2">Ubah Password (Opsional)</p>

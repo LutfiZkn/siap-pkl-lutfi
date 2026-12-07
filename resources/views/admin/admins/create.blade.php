@@ -44,6 +44,19 @@
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label">Role Akun</label>
+                            <select name="role" class="form-select" required>
+                            <option value="admin_instansi" {{ old('role') === 'admin_instansi' ? 'selected' : '' }}>
+                                Admin Instansi
+                            </option>
+
+                            <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>
+                                Super Admin
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label">Password</label>
                         <input type="password" name="password"
                                class="form-control" required>

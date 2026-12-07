@@ -17,6 +17,10 @@
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
 
+@if (session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
+
 <div class="card border-0 shadow-sm">
     <div class="card-body">
         <div class="table-responsive">
@@ -27,6 +31,7 @@
                         <th>Nama</th>
                         <th>Username</th>
                         <th>Email</th>
+                        <th>Role</th>
                         <th>Status</th>
                         <th width="210">Aksi</th>
                     </tr>
@@ -40,6 +45,13 @@
                             <td>{{ $admin->username }}</td>
                             <td>{{ $admin->email }}</td>
                             <td>
+                                @if ($admin->role === 'super_admin')
+                                    <span class="badge bg-primary">Super Admin</span>
+                                @else
+                                    <span class="badge bg-info text-dark">Admin Instansi</span>
+                                @endif
+                            </td>
+                            <td>
                                 @if ($admin->is_active)
                                     <span class="badge bg-success">Aktif</span>
                                 @else
@@ -48,28 +60,46 @@
                             </td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('admin.admins.edit', $admin) }}"
-                                       class="btn btn-warning btn-sm">
+
+                                    <a href="{{ route('admin.admins.edit', $admin) }}" class="btn btn-warning btn-sm">
                                         Edit
                                     </a>
 
+                                    @if ($admin->id !== auth()->id())
+
                                     <form action="{{ route('admin.admins.toggle-status', $admin) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin mengubah status akun ini?')">
+                                        method="POST">
                                         @csrf
                                         @method('PATCH')
 
-                                        <button type="submit"
-                                                class="btn btn-sm {{ $admin->is_active ? 'btn-danger' : 'btn-success' }}">
+                                        <button type="submit" class="btn btn-sm {{ $admin->is_active ? 'btn-danger' : 'btn-success' }}"
+                                            onclick="return confirm('Yakin ingin mengubah status akun ini?')"> 
                                             {{ $admin->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
-                                </div>
-                            </td>
+
+                                    <form action="{{ route('admin.admins.destroy', $admin) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus akun ini secara permanen?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            Hapus
+                                        </button>
+                                    </form>
+
+                                @else
+                                    <span class="badge bg-primary align-self-center">
+                                        Akun Anda
+                                    </span>
+                                @endif
+                            </div>
+                        </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="7" class="text-center text-muted py-4">
                                 Belum ada Admin Instansi.
                             </td>
                         </tr>
