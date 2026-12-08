@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\Field;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class FieldManagementController extends Controller
+{
+    public function index()
+    {
+        $fields = Field::withCount('applications')
+            ->orderBy('name')
+            ->paginate(10);
+
+        return view('admin.fields.index', compact('fields'));
+    }
+
+    public function create()
+    {
+        return view('admin.fields.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:fields,name'],
+            'description' => ['nullable', 'string'],
+            'quota' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $field = Field::create([
+            ...$validated,
+            'is_active' => true,
+        ]);
+
+        AuditLog::record(
+            'create_field',
+            'Menambahkan bidang: ' . $field->name
+        );
+
+        return redirect()
+            ->route('admin.fields.index')
+            ->with('success', 'Bidang berhasil ditambahkan.');
+    }
+
+    public function edit(Field $field)
+    {
+        return view('admin.fields.edit', compact('field'));
+    }
+
+    public function update(Request $request, Field $field)
+    {
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('fields', 'name')->ignore($field->id),
+            ],
+            'description' => ['nullable', 'string'],
+            'quota' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $field->update($validated);
+
+        AuditLog::record(
+            'update_field',
+            'Memperbarui bidang: ' . $field->name
+        );
+
+        return redirect()
+            ->route('admin.fields.index')
+            ->with('success', 'Bidang berhasil diperbarui.');
+    }
+
+    public function toggleStatus(Field $field)
+    {
+        $field->is_active = !$field->is_active;
+        $field->save();
+
+        AuditLog::record(
+            $field->is_active ? 'activate_field' : 'deactivate_field',
+            ($field->is_active ? 'Mengaktifkan' : 'Menonaktifkan')
+                . ' bidang: ' . $field->name
+        );
+
+        return back()->with('success', 'Status bidang berhasil diperbarui.');
+    }
+
+    public function destroy(Field $field)
+    {
+        if ($field->applications()->exists()) {
+            return back()->with(
+                'error',
+                'Bidang tidak dapat dihapus karena sudah memiliki pengajuan PKL.'
+            );
+        }
+
+        AuditLog::record(
+            'delete_field',
+            'Menghapus bidang: ' . $field->name
+        );
+
+        $field->delete();
+
+        return back()->with('success', 'Bidang berhasil dihapus.');
+    }
+}

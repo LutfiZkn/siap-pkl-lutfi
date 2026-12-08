@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Admin\AdminManagementController;
 use App\Http\Controllers\Admin\AdminAccountHistoryController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\FieldManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -64,6 +65,28 @@ Route::middleware(['auth', 'role:super_admin'])
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])
             ->name('audit-logs.index');
+
+        // Kelola Bidang
+        Route::get('/fields', [FieldManagementController::class, 'index'])
+            ->name('fields.index');
+
+        Route::get('/fields/create', [FieldManagementController::class, 'create'])
+            ->name('fields.create');
+
+        Route::post('/fields', [FieldManagementController::class, 'store'])
+            ->name('fields.store');
+
+        Route::get('/fields/{field}/edit', [FieldManagementController::class, 'edit'])
+            ->name('fields.edit');
+
+        Route::put('/fields/{field}', [FieldManagementController::class, 'update'])
+            ->name('fields.update');
+
+        Route::patch('/fields/{field}/status', [FieldManagementController::class, 'toggleStatus'])
+            ->name('fields.toggle-status');
+
+        Route::delete('/fields/{field}', [FieldManagementController::class, 'destroy'])
+            ->name('fields.destroy');
     });
 
 //Login Peserta

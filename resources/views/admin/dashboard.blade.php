@@ -43,6 +43,8 @@
             <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-primary">
                 Audit Log
             </a>
+
+            <a href="{{ route('admin.fields.index') }}" class="btn btn-primary">Kelola Bidang</a>
         @endif
     </div>
 </body>
