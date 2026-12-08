@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminManagementController;
 use App\Http\Controllers\Admin\AdminAccountHistoryController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\FieldManagementController;
+use App\Http\Controllers\Peserta\ApplicationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -115,3 +116,21 @@ Route::post('/logout', function (Request $request) {
 
     return redirect()->route('home');
 })->middleware('auth')->name('logout');
+
+//pengajuan PKL peserta
+Route::middleware(['auth', 'role:peserta'])
+    ->prefix('peserta')
+    ->name('peserta.')
+    ->group(function () {
+        Route::get('/applications', [ApplicationController::class, 'index'])
+            ->name('applications.index');
+
+        Route::get('/applications/create', [ApplicationController::class, 'create'])
+            ->name('applications.create');
+
+        Route::post('/applications', [ApplicationController::class, 'store'])
+            ->name('applications.store');
+
+        Route::get('/applications/{application}', [ApplicationController::class, 'show'])
+            ->name('applications.show');
+    });

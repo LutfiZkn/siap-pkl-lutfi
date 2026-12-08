@@ -28,7 +28,7 @@
                             <th>Nama Bidang</th>
                             <th>Deskripsi</th>
                             <th>Kuota</th>
-                            <th>Jumlah Pengajuan</th>
+                            <th width="250">Jumlah Pengajuan (Orang)</th>
                             <th>Status</th>
                             <th width="230">Aksi</th>
                         </tr>
@@ -40,7 +40,7 @@
                                 <td>{{ $field->name }}</td>
                                 <td>{{ $field->description ?? '-' }}</td>
                                 <td>{{ $field->quota }}</td>
-                                <td>{{ $field->applications_count }}</td>
+                                <td>{{ $field->applicants_count }}</td>
                                 <td>
                                     @if($field->is_active)
                                         <span class="badge bg-success">Aktif</span>

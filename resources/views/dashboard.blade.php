@@ -1,28 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Peserta - SIAP PKL</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark" style="background-color: #7f1d1d;">
-        <div class="container">
+@extends('layouts.peserta')
+@section('title', 'Dashboard Peserta - SIAP PKL')
+@section('content')
 
-            <span class="navbar-brand fw-bold">SIAP PKL - Peserta</span>
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button class="btn btn-outline-light" type ="submit">Logout</button>
-            </form>
-        </div>
-    </nav>
-
-    <div class="container py-5">
+    <div class="mb-4">
         <h2>Selamat Datang, {{ auth()->user()->name }}</h2>
-
-        <p class="text-secondary">Anda berhasil login sebagai peserta SIAP PKL</p>
+        <p class="text-secondary">
+            Anda berhasil login sebagai peserta SIAP PKL.
+        </p>
     </div>
-</body>
-</html>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Pengajuan PKL</h5>
+                    <p class="text-secondary">
+                        Buat pengajuan PKL secara individu atau bersama teman.
+                    </p>
+                    <a href="{{ route('peserta.applications.create') }}"
+                       class="btn btn-danger"
+                       style="background-color: #7f1d1d; border-color: #7f1d1d;">
+                        Daftar Sekarang
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Riwayat Pengajuan</h5>
+                    <p class="text-secondary">
+                        Lihat daftar pengajuan dan status PKL Anda.
+                    </p>
+                    <a href="{{ route('peserta.applications.index') }}"
+                       class="btn btn-outline-danger">
+                        Lihat Pengajuan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

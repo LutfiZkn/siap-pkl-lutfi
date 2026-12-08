@@ -7,12 +7,19 @@ use App\Models\AuditLog;
 use App\Models\Field;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class FieldManagementController extends Controller
 {
     public function index()
     {
-        $fields = Field::withCount('applications')
+        $fields = Field::query()
+            ->addSelect([
+                'applicants_count' => DB::table('application_members')
+                ->join('applications', 'application_members.application_id', '=', 'applications.id')
+                ->whereColumn('applications.field_id', 'fields.id')
+                ->selectRaw('COUNT(application_members.id)')
+            ])
             ->orderBy('name')
             ->paginate(10);
 
