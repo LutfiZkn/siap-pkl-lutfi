@@ -48,6 +48,13 @@ Route::middleware(['auth', 'role:admin_instansi,super_admin'])
 
         Route::patch('/admin/applications/{application}/status', [ApplicationManagementController::class, 'updateStatus'])
             ->name('admin.applications.update-status');
+
+        //admin instansi/super admin bisa mengubah kuota
+        Route::patch('/admin/fields/{field}/quota', [FieldManagementController::class, 'updateQuota'])
+            ->name('admin.fields.update-quota');
+
+        Route::get('/admin/fields', [FieldManagementController::class, 'index'])
+            ->name('admin.fields.quota-index');
     });
 
 //Manajemen Admin (Super Admin Only)

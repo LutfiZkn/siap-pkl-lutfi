@@ -52,6 +52,22 @@
 
     </div>
 
+    @if(auth()->user()->role === 'admin_instansi')
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5>Atur Kuota Bidang</h5>
+                    <p class="text-secondary">
+                        Lihat daftar bidang dan ubah kuota peserta PKL.
+                    </p>
+                    <a href="{{ route('admin.fields.quota-index') }}" class="btn btn-danger">
+                        Atur Kuota
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Statistik Sistem (Super Admin) --}}
     @if(auth()->user()->role === 'super_admin')
         <h5 class="fw-bold mb-3">Statistik Sistem</h5>

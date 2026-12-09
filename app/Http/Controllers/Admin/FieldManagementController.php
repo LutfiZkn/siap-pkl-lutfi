@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Field;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 
 class FieldManagementController extends Controller
@@ -72,12 +73,37 @@ class FieldManagementController extends Controller
             'quota' => ['required', 'integer', 'min:0'],
         ]);
 
-        $field->update($validated);
+        DB::transaction(function () use ($field, $validated) {
+        $currentField = Field::whereKey($field->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $usedQuota = DB::table('application_members')
+            ->join(
+                'applications',
+                'application_members.application_id',
+                '=',
+                'applications.id'
+            )
+            ->where('applications.field_id', $currentField->id)
+            ->whereIn('applications.status', ['pending', 'accepted'])
+            ->count();
+
+        if ($validated['quota'] < $usedQuota) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'quota' => "Kuota tidak boleh kurang dari {$usedQuota} peserta yang sedang menggunakan kuota."
+            ]);
+        }
+
+        $oldQuota = $currentField->quota;
+
+        $currentField->update($validated);
 
         AuditLog::record(
             'update_field',
-            'Memperbarui bidang: ' . $field->name
+            "Memperbarui bidang {$currentField->name}. Kuota: {$oldQuota} menjadi {$validated['quota']}."
         );
+    });
 
         return redirect()
             ->route('admin.fields.index')
@@ -96,6 +122,49 @@ class FieldManagementController extends Controller
         );
 
         return back()->with('success', 'Status bidang berhasil diperbarui.');
+    }
+
+    public function updateQuota(Request $request, Field $field)
+    {
+        $validated = $request->validate([
+            'quota' => ['required', 'integer', 'min:0'],
+        ]);
+
+        DB::transaction(function () use ($field, $validated) {
+            $currentField = Field::whereKey($field->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $usedQuota = DB::table('application_members')
+                ->join(
+                    'applications',
+                    'application_members.application_id',
+                    '=',
+                    'applications.id'
+                )
+                ->where('applications.field_id', $currentField->id)
+                ->whereIn('applications.status', ['pending', 'accepted'])
+                ->count();
+
+            if ($validated['quota'] < $usedQuota) {
+                throw ValidationException::withMessages([
+                    'quota' => "Kuota tidak boleh kurang dari {$usedQuota} peserta yang sedang menggunakan kuota."
+                ]);
+            }
+
+            $oldQuota = $currentField->quota;
+
+            $currentField->update([
+                'quota' => $validated['quota'],
+            ]);
+
+            AuditLog::record(
+                'update_field_quota',
+                "Mengubah kuota bidang {$currentField->name} dari {$oldQuota} menjadi {$validated['quota']}."
+            );
+        });
+
+        return back()->with('success', 'Kuota bidang berhasil diperbarui.');
     }
 
     public function destroy(Field $field)
