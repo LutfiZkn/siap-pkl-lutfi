@@ -8,6 +8,9 @@ use App\Models\AuditLog;
 use App\Models\ApplicationDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class ApplicationManagementController extends Controller
 {
@@ -74,5 +77,57 @@ class ApplicationManagementController extends Controller
         );
 
         return response()->download($path, $document->file_name);
+    }
+
+    //terima / tolak pengajuan
+    public function updateStatus(Request $request, Application $application)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:accepted,rejected'],
+            'notes' => ['nullable', 'required_if:status,rejected', 'string', 'max:2000'],
+        ], [
+            'status.required' => 'Status pengajuan harus dipilih.',
+            'notes.required_if' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        DB::transaction(function () use ($application, $validated) {
+
+            $currentApplication = Application::whereKey($application->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($currentApplication->status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'status' => 'Pengajuan ini sudah diproses sebelumnya.',
+                ]);
+            }
+
+            $oldStatus = $currentApplication->status;
+            $newStatus = $validated['status'];
+            $notes = $validated['notes'] ?? null;
+
+            $currentApplication->update([
+                'status' => $newStatus,
+                'notes' => $notes,
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+            ]);
+
+            $currentApplication->statusHistories()->create([
+                'changed_by' => Auth::id(),
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+                'notes' => $notes,
+            ]);
+
+            AuditLog::record(
+                'process_application',
+                "Mengubah status pengajuan #{$currentApplication->id} dari {$oldStatus} menjadi {$newStatus}"
+            );
+        });
+
+        return redirect()
+            ->route('admin.applications.show', $application)
+            ->with('success', 'Status pengajuan berhasil diperbarui.');
     }
 }

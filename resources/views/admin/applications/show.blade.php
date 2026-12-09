@@ -181,6 +181,97 @@
             @endforelse
         </div>
     </div>
-
 </div>
+
+{{-- Proses Pengajuan --}}
+@if($application->status === 'pending')
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold">
+            Proses Pengajuan
+        </div>
+
+        <div class="card-body">
+
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <p class="text-secondary">
+                Periksa data peserta sebelum menerima/menolak pengajuan.
+            </p>
+
+            <div class="row g-3">
+
+                {{-- Form Terima --}}
+                <div class="col-md-6">
+                    <form action="{{ route('admin.applications.update-status', $application) }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin menerima pengajuan ini?')">
+                        @csrf
+                        @method('PATCH')
+
+                        <input type="hidden" name="status" value="accepted">
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Terima Pengajuan
+                        </button>
+                    </form>
+                </div>
+
+                {{-- Form Tolak --}}
+                <div class="col-md-6">
+                    <button type="button"
+                            class="btn btn-danger w-100"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#formPenolakan">
+                        Tolak Pengajuan
+                    </button>
+                </div>
+
+            </div>
+
+            {{-- Form Alasan Penolakan --}}
+            <div class="collapse mt-3" id="formPenolakan">
+                <div class="border rounded p-3">
+                    <form action="{{ route('admin.applications.update-status', $application) }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin menolak pengajuan ini?')">
+                        @csrf
+                        @method('PATCH')
+
+                        <input type="hidden" name="status" value="rejected">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Alasan Penolakan
+                            </label>
+
+                            <textarea name="notes"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="2000"
+                                      required
+                                      placeholder="Tuliskan alasan penolakan pengajuan...">{{ old('notes') }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger">
+                            Konfirmasi Penolakan
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+@else
+    <div class="alert alert-info mt-4">
+        Pengajuan ini sudah diproses dan tidak dapat diubah kembali.
+    </div>
+@endif
 @endsection

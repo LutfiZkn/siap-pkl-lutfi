@@ -44,6 +44,9 @@ Route::middleware(['auth', 'role:admin_instansi,super_admin'])
 
         Route::get('admin/applications/{application}/documents/{document}', [ApplicationManagementController::class, 'downloadDocument'])
             ->name('admin.applications.documents.download');
+
+        Route::patch('/admin/applications/{application}/status', [ApplicationManagementController::class, 'updateStatus'])
+            ->name('admin.applications.update-status');
     });
 
 //Manajemen Admin (Super Admin Only)
