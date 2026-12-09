@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminAccountHistoryController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\FieldManagementController;
 use App\Http\Controllers\Admin\ApplicationManagementController;
+use App\Http\Controllers\Admin\SuperAdminDashboardController;
 use App\Http\Controllers\Peserta\ApplicationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,7 @@ Route::view('/dashboard', 'dashboard')
 //Dashboard Admin
 Route::middleware(['auth', 'role:admin_instansi,super_admin'])
     ->group(function () {
-        Route::view('/admin/dashboard', 'admin/dashboard')
+        Route::get('/admin/dashboard', [SuperAdminDashboardController::class, 'index'])
             ->name('admin.dashboard');
 
         Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
