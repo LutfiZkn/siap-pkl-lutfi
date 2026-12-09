@@ -46,6 +46,24 @@
 
             <a href="{{ route('admin.fields.index') }}" class="btn btn-primary">Kelola Bidang</a>
         @endif
+
+
+<div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100">
+        <div class="card-body">
+            <h5 class="card-title">Pengajuan PKL</h5>
+            <p class="text-secondary">
+                Lihat dan periksa pengajuan PKL dari peserta.
+            </p>
+
+            <a href="{{ route('admin.applications.index') }}"
+               class="btn btn-danger">
+                Kelola Pengajuan
+            </a>
+        </div>
+    </div>
+</div>
+
     </div>
 </body>
 </html>

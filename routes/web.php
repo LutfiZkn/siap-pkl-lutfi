@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminManagementController;
 use App\Http\Controllers\Admin\AdminAccountHistoryController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\FieldManagementController;
+use App\Http\Controllers\Admin\ApplicationManagementController;
 use App\Http\Controllers\Peserta\ApplicationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,16 @@ Route::middleware(['auth', 'role:admin_instansi,super_admin'])
 
         Route::post('/admin/logout', [AdminAuthController::class, 'logout'])
             ->name('admin.logout');
+
+        //pengelolaan pengajuan PKL
+        Route::get('/admin/applications', [ApplicationManagementController::class, 'index'])
+            ->name('admin.applications.index');
+
+        Route::get('/admin/applications/{application}', [ApplicationManagementController::class, 'show'])
+            ->name('admin.applications.show');
+
+        Route::get('admin/applications/{application}/documents/{document}', [ApplicationManagementController::class, 'downloadDocument'])
+            ->name('admin.applications.documents.download');
     });
 
 //Manajemen Admin (Super Admin Only)
