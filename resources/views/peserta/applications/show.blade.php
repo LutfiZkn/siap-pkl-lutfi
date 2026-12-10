@@ -8,7 +8,16 @@
             &larr; Kembali ke Pengajuan Saya
         </a>
 
-        <h2 class="mt-2">Detail Pengajuan PKL</h2>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="mt-2">Detail Pengajuan PKL</h2>
+
+            @if ($application->status === 'pending')
+                <a href="{{ route('peserta.applications.edit', $application) }}"
+                    class="btn btn-warning">
+                    Edit Pengajuan
+                </a>
+            @endif
+        </div>
     </div>
 
     <div class="card shadow-sm mb-4">
@@ -80,6 +89,7 @@
                         <th>Email</th>
                         <th>Sekolah / Kampus</th>
                         <th>Jurusan</th>
+                        <th>Bidang</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -95,6 +105,9 @@
                             <td>{{ $member->email ?? '-' }}</td>
                             <td>{{ $member->school }}</td>
                             <td>{{ $member->major ?? '-' }}</td>
+                            <td>
+                                {{ $member->field?->name ?? $application->field?->name ?? '-' }}
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

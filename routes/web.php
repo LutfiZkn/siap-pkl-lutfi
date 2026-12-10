@@ -49,6 +49,10 @@ Route::middleware(['auth', 'role:admin_instansi,super_admin'])
         Route::patch('/admin/applications/{application}/status', [ApplicationManagementController::class, 'updateStatus'])
             ->name('admin.applications.update-status');
 
+        // Pindahkan anggota pengajuan
+        Route::patch('/admin/applications/{application}/move-members', [ApplicationManagementController::class, 'moveMembers'])
+            ->name('admin.applications.move-members');
+
         //admin instansi/super admin bisa mengubah kuota
         Route::patch('/admin/fields/{field}/quota', [FieldManagementController::class, 'updateQuota'])
             ->name('admin.fields.update-quota');
@@ -155,4 +159,10 @@ Route::middleware(['auth', 'role:peserta'])
 
         Route::get('/applications/{application}', [ApplicationController::class, 'show'])
             ->name('applications.show');
+
+        Route::get('/applications/{application}/edit', [ApplicationController::class, 'edit'])
+            ->name('applications.edit');
+
+        Route::put('/applications/{application}', [ApplicationController::class, 'update'])
+            ->name('applications.update');
     });

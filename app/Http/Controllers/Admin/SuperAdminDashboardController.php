@@ -50,19 +50,19 @@ class SuperAdminDashboardController extends Controller
             ->addSelect([
                 'diterima' => DB::table('application_members')
                     ->join('applications', 'application_members.application_id', '=', 'applications.id')
-                    ->whereColumn('applications.field_id', 'fields.id')
+                    ->whereRaw('COALESCE(application_members.field_id, applications.field_id) = fields.id')
                     ->where('applications.status', 'accepted')
                     ->selectRaw('COUNT(application_members.id)'),
 
                 'menunggu' => DB::table('application_members')
                     ->join('applications', 'application_members.application_id', '=', 'applications.id')
-                    ->whereColumn('applications.field_id', 'fields.id')
+                    ->whereRaw('COALESCE(application_members.field_id, applications.field_id) = fields.id')
                     ->where('applications.status', 'pending')
                     ->selectRaw('COUNT(application_members.id)'),
 
                 'ditolak' => DB::table('application_members')
                     ->join('applications', 'application_members.application_id', '=', 'applications.id')
-                    ->whereColumn('applications.field_id', 'fields.id')
+                    ->whereRaw('COALESCE(application_members.field_id, applications.field_id) = fields.id')
                     ->where('applications.status', 'rejected')
                     ->selectRaw('COUNT(application_members.id)'),
             ])

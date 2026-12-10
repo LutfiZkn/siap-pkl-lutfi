@@ -35,7 +35,7 @@
                             <th>Nama Bidang</th>
                             <th>Deskripsi</th>
                             <th>Kuota</th>
-                            <th>Jumlah Pengajuan (Orang)</th>
+                            <th>Total Peserta Terdaftar (Semua Status)</th>
                             <th>Status</th>
                             <th width="300">Aksi</th>
                         </tr>

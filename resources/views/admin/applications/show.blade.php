@@ -1,6 +1,22 @@
 @extends('admin.layout')
 @section('content')
 
+@if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <div class="container-fluid">
 
     <div class="mb-4">
@@ -79,53 +95,109 @@
     </div>
 
     {{-- Data Anggota --}}
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white fw-bold">
-            Anggota Kelompok ({{ $application->members->count() }} Orang)
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Anggota Kelompok</strong>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>No.</th>
-                        <th>Nama</th>
-                        <th>Email</th>
-                        <th>Sekolah / Kampus</th>
-                        <th>Jurusan</th>
-                    </tr>
-                </thead>
+        <div class="card-body">
+            @if ($application->status === 'pending')
+                <form action="{{ route('admin.applications.move-members', $application) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
 
-                <tbody>
-                    @foreach($application->members as $member)
+                    <div class="alert alert-info">
+                        Centang anggota yang ingin dipindahkan, kemudian pilih bidang tujuan.
+                    </div>
+            @endif
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>
-                                {{ $member->name }}
-
-                                @if($loop->first)
-                                    <span class="badge bg-secondary">Pemohon</span>
-                                @endif
-                            </td>
-                            <td>{{ $member->email ?? '-' }}</td>
-                            <td>{{ $member->school }}</td>
-                            <td>{{ $member->major ?? '-' }}</td>
+                            @if ($application->status === 'pending')
+                                <th>Pilih</th>
+                            @endif
+                            <th>No</th>
+                            <th>Nama</th>
+                            <th>Email</th>
+                            <th>Sekolah/Kampus</th>
+                            <th>Jurusan</th>
+                            <th>Bidang</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody>
+                        @forelse ($application->members as $member)
+                            <tr>
+                                @if ($application->status === 'pending')
+                                    <td>
+                                        <input
+                                            type="checkbox"
+                                            name="member_ids[]"
+                                            value="{{ $member->id }}"
+                                            class="form-check-input">
+                                    </td>
+                                @endif
+
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $member->name }}</td>
+                                <td>{{ $member->email }}</td>
+                                <td>{{ $member->school }}</td>
+                                <td>{{ $member->major }}</td>
+                                <td>
+                                    {{ $member->field?->name ?? $application->field?->name ?? '-' }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="{{ $application->status === 'pending' ? 7 : 6 }}" class="text-center">
+                                    Belum ada anggota.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($application->status === 'pending')
+                <div class="row align-items-end">
+                    <div class="col-md-6">
+                        <label for="field_id" class="form-label">
+                            Pindahkan ke Bidang
+                        </label>
+
+                        <select name="field_id" id="field_id" class="form-select" required>
+                            <option value="">-- Pilih bidang tujuan --</option>
+                            @foreach ($fields as $field)
+                                <option value="{{ $field->id }}">
+                                    {{ $field->name }} (Kuota: {{ $field->quota }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mt-3 mt-md-0">
+                        <button type="submit" class="btn btn-primary" onclick="return confirm('Pindahkan anggota yang dipilih ke bidang tersebut?')">
+                            Pindahkan Anggota Terpilih
+                        </button>
+                    </div>
+                </div>
+
+                </form>
+            @endif
         </div>
     </div>
 
     {{-- Dokumen --}}
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white fw-bold">
-            Dokumen Pendukung
+            Dokumen Pengajuan
         </div>
 
         <div class="card-body">
             @forelse($application->documents as $document)
-                <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center border-bottom py-3 flex-wrap gap-2">
                     <div>
                         <div class="fw-semibold">
                             {{ $document->document_type }}
@@ -135,13 +207,85 @@
                         </small>
                     </div>
 
-                    <a href="{{ route('admin.applications.documents.download', [
-                        'application' => $application->id,
-                        'document' => $document->id
-                    ]) }}"
-                       class="btn btn-sm btn-outline-primary">
-                        Unduh Dokumen
-                    </a>
+                    <div class="d-flex gap-2">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#previewDocument{{ $document->id }}">
+                            Lihat File
+                        </button>
+
+                        <a href="{{ route('admin.applications.documents.download', [
+                            'application' => $application->id,
+                            'document' => $document->id
+                        ]) }}"
+                            class="btn btn-sm btn-primary">
+                             Unduh
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Modal Preview --}}
+                <div class="modal fade"
+                     id="previewDocument{{ $document->id }}"
+                     tabindex="-1"
+                     aria-hidden="true">
+                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    {{ $document->file_name }}
+                                </h5>
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                </button>
+                            </div>
+
+                            <div class="modal-body text-center">
+                                @php
+                                    $extension = strtolower(pathinfo($document->file_name, PATHINFO_EXTENSION));
+                                    $fileUrl = asset('storage/' . $document->file_path);
+                                    $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
+                                    $officeExtensions = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+                                @endphp
+
+                                @if(in_array($extension, $imageExtensions))
+                                    <img src="{{ $fileUrl }}"
+                                         class="img-fluid"
+                                         style="max-height: 70vh;">
+
+                                @elseif($extension === 'pdf')
+                                    <iframe src="{{ $fileUrl }}"
+                                            width="100%"
+                                            height="650"
+                                            style="border: none;">
+                                    </iframe>
+
+                                @elseif(in_array($extension, $officeExtensions))
+                                    <iframe
+                                        src="https://docs.google.com/gview?url={{ urlencode($fileUrl) }}&embedded=true"
+                                        width="100%"
+                                        height="650"
+                                        style="border: none;">
+                                    </iframe>
+
+                                @else
+                                    <p>
+                                        Preview langsung tidak tersedia untuk format
+                                        {{ strtoupper($extension ?: 'FILE') }}.
+                                    </p>
+                                    <a href="{{ route('admin.applications.documents.download', [
+                                        'application' => $application->id,
+                                        'document' => $document->id
+                                    ]) }}"
+                                    class="btn btn-primary">
+                                        Unduh untuk Melihat
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 </div>
             @empty
                 <p class="text-secondary mb-0">

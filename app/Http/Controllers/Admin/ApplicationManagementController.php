@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\ApplicationDocument;
+use App\Models\Field;
+use App\Models\ApplicationMember;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ class ApplicationManagementController extends Controller
     //daftar seluruh pengajuan
     public function index(Request $request)
     {
-        $query = Application::with(['user', 'field'])
+        $query = Application::with(['user', 'field', 'members.field'])
             ->withCount('members')
             ->latest();
 
@@ -47,17 +49,21 @@ class ApplicationManagementController extends Controller
         $application->load([
             'user',
             'field',
-            'members',
+            'members.field',
             'documents',
             'statusHistories.changedBy',
         ]);
 
+        $fields = Field::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
         AuditLog::record(
-            'view_application',
+            'view_application_detail',
             'Melihat detail pengajuan #'.$application->id
         );
 
-        return view('admin.applications.show', compact('application'));
+        return view('admin.applications.show', compact('application', 'fields'));
     }
 
     //download dokumen pengajuan
@@ -129,5 +135,91 @@ class ApplicationManagementController extends Controller
         return redirect()
             ->route('admin.applications.show', $application)
             ->with('success', 'Status pengajuan berhasil diperbarui.');
+    }
+
+    //Pindah anggota ke bidang lain
+    public function moveMembers(Request $request, Application $application)
+    {
+        $validated = $request->validate([
+            'member_ids' => ['required', 'array', 'min:1'],
+            'member_ids.*' => ['required', 'integer', 'distinct', 'exists:application_members,id'],
+            'field_id' => ['required', 'exists:fields,id'],
+        ], [
+            'member_ids.required' => 'Pilih minimal satu anggota yang ingin dipindahkan.',
+            'field_id.required' => 'Pilih bidang tujuan.',
+        ]);
+
+        DB::transaction(function () use ($application, $validated) {
+
+            $currentApplication = Application::whereKey($application->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($currentApplication->status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'member_ids' => 'Anggota hanya bisa dipindahkan dari pengajuan yang masih menunggu.',
+                ]);
+            }
+
+            $field = Field::where('is_active', true)
+                ->lockForUpdate()
+                ->findOrFail($validated['field_id']);
+
+            $members = ApplicationMember::where('application_id', $currentApplication->id)
+                ->whereIn('id', $validated['member_ids'])
+                ->lockForUpdate()
+                ->get();
+
+            if ($members->count() !== count($validated['member_ids'])) {
+                throw ValidationException::withMessages([
+                    'member_ids' => 'Anggota yang dipilih tidak valid.',
+                ]);
+            }
+
+            foreach ($members as $member) {
+                $currentFieldId = $member->field_id ?? $currentApplication->field_id;
+
+                if ($currentFieldId == $field->id) {
+                    throw ValidationException::withMessages([
+                        'field_id' => 'Pilih bidang yang berbeda dari bidang anggota saat ini.',
+                    ]);
+                }
+            }
+
+            //Hitung anggota yang menggunakan kuota bidang tujuan.
+            $usedQuota = ApplicationMember::query()
+                ->join('applications', 'applications.id', '=', 'application_members.application_id')
+                ->whereIn('applications.status', ['pending', 'accepted'])
+                ->whereRaw(
+                    'COALESCE(application_members.field_id, applications.field_id) = ?',
+                    [$field->id]
+                )
+                ->count();
+
+            $requestedQuota = $members->count();
+            $remainingQuota = max(0, $field->quota - $usedQuota);
+
+            if ($requestedQuota > $remainingQuota) {
+                throw ValidationException::withMessages([
+                    'field_id' => "Kuota bidang {$field->name} tidak mencukupi. Sisa kuota: {$remainingQuota} orang.",
+                ]);
+            }
+
+            //Pindahkan anggota yang dipilih.
+            foreach ($members as $member) {
+                $member->update([
+                    'field_id' => $field->id,
+                ]);
+            }
+
+            AuditLog::record(
+                'move_application_members',
+                "Memindahkan {$requestedQuota} anggota dari pengajuan #{$currentApplication->id} ke bidang {$field->name}."
+            );
+        });
+
+        return redirect()
+            ->route('admin.applications.show', $application)
+            ->with('success', 'Anggota terpilih berhasil dipindahkan ke bidang tujuan.');
     }
 }

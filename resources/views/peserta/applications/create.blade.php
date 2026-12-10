@@ -138,11 +138,14 @@
                                 </div>
 
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Email</label>
+                                    <label class="form-label">
+                                        Email <span class="text-danger">*</span>
+                                    </label>
                                     <input type="email"
                                            name="members[{{ $index }}][email]"
                                            class="form-control"
-                                           value="{{ $member['email'] ?? '' }}">
+                                           value="{{ $member['email'] ?? '' }}" 
+                                           required>
                                 </div>
 
                                 <div class="col-md-6 mb-3">
@@ -155,11 +158,14 @@
                                 </div>
 
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Jurusan</label>
+                                    <label class="form-label">
+                                        Jurusan <span class="text-danger">*</span>
+                                    </label>
                                     <input type="text"
                                            name="members[{{ $index }}][major]"
                                            class="form-control"
-                                           value="{{ $member['major'] ?? '' }}">
+                                           value="{{ $member['major'] ?? '' }}"
+                                           required>
                                 </div>
                             </div>
                         </div>
@@ -174,12 +180,13 @@
 
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-white fw-bold">
-                Dokumen Pendukung (Opsional)
+                Dokumen Pendukung (Wajib)
             </div>
 
             <div class="card-body">
                 <p class="small text-secondary">
-                    Unggah Dokumen Pendukung.
+                    Wajib mengunggah minimal satu Surat Pengantar atau Surat Permohonan PKL.
+                    Dokumen tambahan lainnya bersifat opsional.
                 </p>
 
                 <div id="documents-container"></div>
@@ -299,8 +306,10 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="members[${index}][email]" class="form-control">
+                        <label class="form-label">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" name="members[${index}][email]" class="form-control" required>
                     </div>
 
                     <div class="col-md-6 mb-3">
@@ -309,8 +318,10 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Jurusan</label>
-                        <input type="text" name="members[${index}][major]" class="form-control">
+                        <label class="form-label">
+                            Jurusan <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="members[${index}][major]" class="form-control" required>
                     </div>
                 </div>
             </div>
@@ -331,28 +342,33 @@
 
     updateQuota();
 
-    // Dokumen
+    //Dokumen
     const documentsContainer = document.getElementById('documents-container');
     const addDocumentButton = document.getElementById('add-document');
 
-    addDocumentButton.addEventListener('click', () => {
-        const index = documentsContainer.querySelectorAll('.document-item').length;
+    function reindexDocuments() {
+        documentsContainer.querySelectorAll('.document-item').forEach((item, index) => {
+            item.querySelector('[data-document-type]').name = `documents[${index}][type]`;
+            item.querySelector('[data-document-file]').name = `documents[${index}][file]`;
+        });
+    }
 
+    function addDocument() {
         const html = `
             <div class="document-item border rounded p-3 mb-3">
                 <div class="mb-2">
                     <label class="form-label">Nama / Jenis Dokumen</label>
                     <input type="text"
-                           name="documents[${index}][type]"
+                           data-document-type
                            class="form-control"
-                           placeholder="Contoh: Surat Permohonan"
+                           placeholder="Contoh: Surat Pengantar atau Surat Permohonan PKL"
                            required>
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label">File</label>
+                    <label class="form-label">File Dokumen</label>
                     <input type="file"
-                           name="documents[${index}][file]"
+                           data-document-file
                            class="form-control"
                            required>
                 </div>
@@ -364,11 +380,18 @@
         `;
 
         documentsContainer.insertAdjacentHTML('beforeend', html);
-    });
+        reindexDocuments();
+    }
+
+    // Otomatis tampilkan satu kolom dokumen wajib
+    addDocument();
+
+    addDocumentButton.addEventListener('click', addDocument);
 
     documentsContainer.addEventListener('click', event => {
         if (event.target.classList.contains('remove-document')) {
             event.target.closest('.document-item').remove();
+            reindexDocuments();
         }
     });
 

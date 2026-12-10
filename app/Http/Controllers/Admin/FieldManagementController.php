@@ -18,7 +18,7 @@ class FieldManagementController extends Controller
             ->addSelect([
                 'applicants_count' => DB::table('application_members')
                 ->join('applications', 'application_members.application_id', '=', 'applications.id')
-                ->whereColumn('applications.field_id', 'fields.id')
+                ->whereRaw('COALESCE(application_members.field_id, applications.field_id) = fields.id')
                 ->selectRaw('COUNT(application_members.id)')
             ])
             ->orderBy('name')
@@ -85,7 +85,9 @@ class FieldManagementController extends Controller
                 '=',
                 'applications.id'
             )
-            ->where('applications.field_id', $currentField->id)
+           ->whereRaw('COALESCE(application_members.field_id, applications.field_id) = ?',
+                      [$currentField->id]
+            )
             ->whereIn('applications.status', ['pending', 'accepted'])
             ->count();
 
@@ -142,7 +144,9 @@ class FieldManagementController extends Controller
                     '=',
                     'applications.id'
                 )
-                ->where('applications.field_id', $currentField->id)
+                ->whereRaw('COALESCE(application_members.field_id, applications.field_id) = ?',
+                           [$currentField->id]
+                )
                 ->whereIn('applications.status', ['pending', 'accepted'])
                 ->count();
 
@@ -167,12 +171,33 @@ class FieldManagementController extends Controller
         return back()->with('success', 'Kuota bidang berhasil diperbarui.');
     }
 
+    
     public function destroy(Field $field)
     {
-        if ($field->applications()->exists()) {
+        //Periksa apakah bidang masih menjadi bidang utama pengajuan.
+        $hasApplications = $field->applications()->exists();
+
+        //Periksa apakah ada anggota yang menggunakan bidang ini (asli/pindahan)
+        $hasMembers = DB::table('application_members')
+            ->join(
+                'applications',
+                'application_members.application_id',
+                '=',
+                'applications.id'
+            )
+            ->where(function ($query) use ($field) {
+                $query->where('application_members.field_id', $field->id)
+                    ->orWhere(function ($query) use ($field) {
+                        $query->whereNull('application_members.field_id')
+                            ->where('applications.field_id', $field->id);
+                    });
+            })
+            ->exists();
+
+        if ($hasApplications || $hasMembers) {
             return back()->with(
                 'error',
-                'Bidang tidak dapat dihapus karena sudah memiliki pengajuan PKL.'
+                'Bidang tidak dapat dihapus karena masih memiliki data pengajuan atau peserta, termasuk peserta pindahan.'
             );
         }
 
@@ -183,6 +208,9 @@ class FieldManagementController extends Controller
 
         $field->delete();
 
-        return back()->with('success', 'Bidang berhasil dihapus.');
+        return back()->with(
+            'success',
+            'Bidang berhasil dihapus.'
+        );
     }
 }

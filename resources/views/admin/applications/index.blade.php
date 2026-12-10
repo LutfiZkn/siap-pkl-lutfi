@@ -89,7 +89,15 @@
                                 </small>
                             </td>
 
-                            <td>{{ $application->field->name }}</td>
+                            <td>
+                                @foreach ($application->members->map(function ($member) use ($application) {
+                                    return $member->field?->name ?? $application->field?->name;
+                                })->unique()->filter() as $fieldName)
+                                    <span class="badge bg-info text-dark mb-1">
+                                        {{ $fieldName }}
+                                    </span>
+                                @endforeach
+                            </td>
 
                             <td>
                                 {{ $application->start_date->format('d/m/Y') }}

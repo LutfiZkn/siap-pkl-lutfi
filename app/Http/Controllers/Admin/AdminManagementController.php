@@ -102,6 +102,17 @@ class AdminManagementController extends Controller
         ]);
 
         if (
+            $admin->id === Auth::id() &&
+            $validated['role'] !== $admin->role
+        ) {
+            return back()
+                ->withErrors([
+                    'role' => 'Role akun Super Admin yang sedang digunakan tidak dapat diubah.',
+            ])
+            ->withInput();
+        }
+
+        if (
             $admin->role === 'super_admin' &&
             $validated['role'] !== 'super_admin'
         ) {
