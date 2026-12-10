@@ -58,14 +58,19 @@ class ApplicationController extends Controller
 
             'members' => ['required', 'array', 'min:1'],
             'members.*.name' => ['required', 'string', 'max:255'],
-            'members.*.email' => ['nullable', 'email', 'max:255'],
+            'members.*.email' => ['required', 'email', 'max:255'],
             'members.*.school' => ['required', 'string', 'max:255'],
-            'members.*.major' => ['nullable', 'string', 'max:255'],
+            'members.*.major' => ['required', 'string', 'max:255'],
 
             'documents' => ['nullable', 'array'],
             'documents.*.type' => ['required_with:documents.*.file', 'nullable', 'string', 'max:255'],
             'documents.*.file' => ['nullable', 'file', 'max:10240'],
-        ]);
+        ], 
+        [
+            'members.*.major.required' => 'Jurusan wajib diisi untuk setiap anggota kelompok.',
+            'members.*.email.email' => 'Format email tidak valid.',
+            'members.*.email.required' => 'Email wajib diisi untuk setiap anggota kelompok.',]
+        );
 
         DB::transaction(function () use ($validated, $request) {
 
