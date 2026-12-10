@@ -1,58 +1,67 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIAP PKL - DISPERKIM
+Sistem Informasi Administrasi Praktik Kerja Lapangan (PKL) - Dinas Perumahan dan Kawasan Permukiman Kota Samarinda adalah aplikasi yang dikembangkan untuk memudahkan proses administrasi Praktik Kerja Lapangan (PKL) atau Magang. Mulai dari pengajuan peserta, pengelolaan bidang dan kuota, hingga proses persetujuan pengajuan oleh pihak instansi Dinas Perumahan dan Kawasan Permukiman Kota Samarinda.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+## Requirement Utama
+```
+- Backend: Laravel 13
+- Bahasa Pemrograman: PHP 8.5.8
+- Database: Laragon/MySQL/phpMyAdmin
+- Composer
+- Node.js dan NPM (jika diperlukan untuk pengembangan asset frotend)
+- Git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Langkah Instalasi Proyek
+1. Clone Repository
+   `git clone https://github.com/LutfiZkn/siap-pkl-lutfi`
+2. Masuk ke Direktori Proyek
+   `cd siap-pkl-lutfi`
+3. Install Depedency Laravel
+   `composer install`
+4. Salin File Konfigurasi
+   `cp .env.example .env`
+5. Generate Application Key
+   `php artisan key:generate`
+   
+## Konfigurasi Database
+Buat database baru di MySQL/phpMyAdmin. Kemudian sesuaikan konfigurasi database di file .env:
+```
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=siap_pkl
+    DB_USERNAME=root
+    DB_PASSWORD=
+```
 
-## Contributing
+## Konfigurasi Google OAuth
+Buat OAuth Client ID melalui Google Cloud Console. Kemudian isi konfigurasi berikut di .env:
+```
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+```
+Sesuaikan URL callback dengan konfigurasi Google OAuth dan Aplikasi.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Migrasi Database dan Seeder
+Jalankan:
+`php artisan migrate:fresh --seed`
+Perintah ini akan membuat ulang seluruh table database dan menjalankan seeder, termasuk membuat akun awal Super Admin
+> [!WARNING]
+> Perintah `migrate:fresh --seed` akan menghapus seluruh table serta datanya, dan akan membuat ulang table, lalu menjalankan seeder.
 
-## Code of Conduct
+## Storage Link
+`php artisan storage:link`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Jalankan Aplikasi
+`php artisan serve`
+Buka Aplikasi Melalui
+`127.0.0.1:8000`
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Akun Super Admin Awal
+Akun Super Admin awal dibuat melalui seeder SuperAdminSeeder.
+Gunakan kredensial awal yang dikonfigurasi pada seeder, kemudian segera ubah password setelah login pertama
+### Akun Super Admin
+- Username: superadmin
+- Password: admin123456
+- Role: Super Admin
